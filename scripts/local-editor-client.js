@@ -381,8 +381,8 @@
                 if (bodyEl) {
                     const selector = 'p, h2, h3, h4, li, blockquote, figcaption, .bark-specimen-subtitle';
                     bodyEl.querySelectorAll(selector).forEach(el => {
-                        // Skip elements that contain nested block tags or are empty
-                        if (el.querySelector('p, div, ul, ol, h2, h3, h4, pre')) return;
+                        // Skip elements that contain nested block/media tags or are empty (keep already-tracked elements)
+                        if (!trackedElements.has(el) && el.querySelector('p, div, ul, ol, h2, h3, h4, pre, video, iframe, img, svg')) return;
                         if (!normalizeText(el.textContent)) return;
                         items.push({
                             el,
@@ -571,21 +571,24 @@
             });
             const data = await resp.json();
 
-            if (!resp.ok || !data.ok) {
-                const detail = (data.failures && data.failures[0] && data.failures[0].reason) || data.error || 'Failed to save edits.';
-                showEditorToast(`Save error: ${detail} (Tip: use "Source" for complex markup.)`, true);
-                updateToolbarCounts();
-                return;
-            }
-
-            // Update stored baselines on saved elements
-            for (const [el, meta] of dirtyEntries) {
-                meta.oldText = el.textContent;
-                meta.oldHtml = el.innerHTML;
-            }
+            // Always update baselines for edits that were written to disk so retries never desync
+            const appliedSet = Array.isArray(data.appliedIndexes) ? new Set(data.appliedIndexes) : null;
+            dirtyEntries.forEach(([el, meta], idx) => {
+                if (appliedSet ? appliedSet.has(idx) : (resp.ok && data.ok)) {
+                    meta.oldText = el.textContent;
+                    meta.oldHtml = el.innerHTML;
+                }
+            });
 
             if (data.rebuilt) {
                 await refreshContentDataInMemory();
+            }
+
+            if (!resp.ok || !data.ok) {
+                const detail = data.rebuildError || (data.failures && data.failures[0] && data.failures[0].reason) || data.error || 'Failed to save edits.';
+                showEditorToast(`Save error: ${detail} (Tip: use "Source" for complex markup.)`, true);
+                updateToolbarCounts();
+                return;
             }
 
             updateToolbarCounts();

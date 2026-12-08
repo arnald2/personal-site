@@ -17,6 +17,7 @@ const { execFileSync } = require('child_process');
 const ROOT_DIR = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT_DIR, 'content', 'posts');
 const BUILD_SCRIPT = path.join(ROOT_DIR, 'scripts', 'build-content.js');
+const CONTENT_DATA_FILE = path.join(ROOT_DIR, 'js', 'content-data.js');
 const CLIENT_SCRIPT = path.join(__dirname, 'local-editor-client.js');
 const PORT = Number(process.env.PORT) || 8091;
 const HOST = '127.0.0.1';
@@ -170,11 +171,16 @@ function htmlToSimpleMarkdown(html) {
     return md.trim();
 }
 
-// Build a flexible regex for HTML fragments (allowing whitespace diffs around tags & line breaks)
+// Build a flexible regex for HTML fragments (allowing whitespace diffs around tags, line breaks & entities)
 function buildFlexibleHtmlRegex(html) {
     const cleaned = String(html || '').replace(/\u00A0/g, ' ').trim();
     if (!cleaned) return null;
-    const parts = cleaned.split(/\s+/).map(p => escapeRegex(p));
+    const parts = cleaned.split(/\s+/).map(p =>
+        escapeRegex(p)
+            .replace(/&amp;/g, '(?:&amp;|&)')
+            .replace(/&quot;/g, '(?:&quot;|")')
+            .replace(/&#39;|&apos;/g, "(?:&#39;|&apos;|'|’)")
+    );
     return new RegExp(parts.join('\\s+'), 'g');
 }
 
@@ -239,11 +245,10 @@ function applySingleEdit(source, edit, isMarkdown) {
         return { ok: false, reason: `Could not locate frontmatter field "${edit.frontmatterField}"` };
     }
 
-    // 2. If element contains inline HTML tags (<em>, <strong>, <a>, <br>, etc.)
-    const hasInlineTags = /<(?:strong|b|em|i|a|code|br|span)\b/i.test(oldHtml) ||
-        /<(?:strong|b|em|i|a|code|br|span)\b/i.test(newHtml);
+    // 2. If original element contains inline HTML tags (<em>, <strong>, <a>, <br>, etc.)
+    const oldHasInlineTags = /<(?:strong|b|em|i|a|code|br|span)\b/i.test(oldHtml);
 
-    if (hasInlineTags) {
+    if (oldHasInlineTags) {
         if (isMarkdown) {
             // Try exact HTML match first (for raw HTML blocks inside .md like bark.md / enhance.md)
             const htmlMatches = findAllMatches(source, buildFlexibleHtmlRegex(oldHtml));
@@ -297,6 +302,26 @@ function rebuildContentData() {
         cwd: ROOT_DIR,
         stdio: 'pipe'
     });
+}
+
+function syncContentDataIfStale() {
+    try {
+        const outStat = fs.existsSync(CONTENT_DATA_FILE) ? fs.statSync(CONTENT_DATA_FILE) : null;
+        const sources = [
+            path.join(ROOT_DIR, 'content', 'life_timeline.html'),
+            path.join(ROOT_DIR, 'content', 'career_timeline.html'),
+            ...(fs.existsSync(POSTS_DIR)
+                ? fs.readdirSync(POSTS_DIR).filter(f => f.endsWith('.md')).map(f => path.join(POSTS_DIR, f))
+                : [])
+        ];
+        const stale = !outStat || sources.some(f => fs.existsSync(f) && fs.statSync(f).mtimeMs > outStat.mtimeMs);
+        if (stale) {
+            rebuildContentData();
+            console.log('Synced js/content-data.js with latest content/ files.');
+        }
+    } catch (err) {
+        console.error('Warning: could not sync js/content-data.js on startup:', err.message);
+    }
 }
 
 function isLocalHostHeader(req) {
@@ -411,7 +436,8 @@ const server = http.createServer(async (req, res) => {
 
                 // Group edits by target source file so each file is written atomically once
                 const grouped = new Map();
-                for (const edit of edits) {
+                for (let idx = 0; idx < edits.length; idx++) {
+                    const edit = edits[idx];
                     const resolved = resolveTargetFile(edit.target, edit.slug);
                     if (!resolved) {
                         return sendJson(res, 404, {
@@ -419,27 +445,30 @@ const server = http.createServer(async (req, res) => {
                         });
                     }
                     if (!grouped.has(resolved.fullPath)) {
-                        grouped.set(resolved.fullPath, { resolved, edits: [] });
+                        grouped.set(resolved.fullPath, { resolved, entries: [] });
                     }
-                    grouped.get(resolved.fullPath).edits.push(edit);
+                    grouped.get(resolved.fullPath).entries.push({ idx, edit });
                 }
 
                 const modifiedFiles = [];
+                const appliedIndexes = [];
                 const failures = [];
                 let needsRebuild = false;
 
-                for (const { resolved, edits: fileEdits } of grouped.values()) {
+                for (const { resolved, entries } of grouped.values()) {
                     const isMarkdown = resolved.relPath.endsWith('.md');
                     let content = fs.readFileSync(resolved.fullPath, 'utf8');
                     let fileChanged = false;
 
-                    for (const edit of fileEdits) {
+                    for (const { idx, edit } of entries) {
                         const result = applySingleEdit(content, edit, isMarkdown);
                         if (result.ok) {
                             content = result.source;
                             fileChanged = true;
+                            appliedIndexes.push(idx);
                         } else {
                             failures.push({
+                                index: idx,
                                 file: resolved.relPath,
                                 reason: result.reason
                             });
@@ -455,14 +484,24 @@ const server = http.createServer(async (req, res) => {
                     }
                 }
 
+                let rebuilt = false;
+                let rebuildError = null;
                 if (needsRebuild) {
-                    rebuildContentData();
+                    try {
+                        rebuildContentData();
+                        rebuilt = true;
+                    } catch (rebuildErr) {
+                        rebuildError = rebuildErr.stderr ? rebuildErr.stderr.toString().trim() : rebuildErr.message;
+                    }
                 }
 
-                return sendJson(res, failures.length > 0 && modifiedFiles.length === 0 ? 422 : 200, {
-                    ok: modifiedFiles.length > 0,
+                const statusCode = (failures.length > 0 && modifiedFiles.length === 0) ? 422 : (rebuildError ? 500 : 200);
+                return sendJson(res, statusCode, {
+                    ok: modifiedFiles.length > 0 && !rebuildError,
                     modifiedFiles,
-                    rebuilt: needsRebuild,
+                    appliedIndexes,
+                    rebuilt,
+                    rebuildError,
                     failures
                 });
             } catch (err) {
@@ -520,6 +559,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
+    syncContentDataIfStale();
     console.log(`Local dev server + live editor running at http://localhost:${PORT}/`);
     console.log(`(Production GitHub Pages stays 100% static with zero editor UI)`);
 });

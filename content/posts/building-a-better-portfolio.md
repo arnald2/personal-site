@@ -8,7 +8,7 @@ excerpt: "How I built and host this site for free using agentic coding tools —
 
 I have wanted a personal site for years. I used to have a simple one hosted on my university's server, but eventually I lost access to it and they took the domain down. I played around with templates over the years, but never really took the time to host anything or saw the point.
 
-With how advanced agentic coding tools have gotten, putting a personal site together has become almost effortless. I built this entire site while writing 0 lines of code myself—I still have barely looked at the JS or CSS files. It might be clean or it might be spaghetti code, I honestly have no idea, but it looks the way I want and works as expected, and that's all I care about.
+With how advanced agentic coding tools have gotten, putting a personal site together has become almost effortless. I built this entire site while writing 0 lines of code myself—I still have barely looked at the JS or CSS files. It might be clean or it might be spaghetti code, I honestly have no idea, but it looks the way I want and works as expected, and that's all I care about for a personal site.
 
 Originally this post had a long step-by-step guide on which HTML divs to copy and paste, but models are so capable now that manual tutorials like that are pretty much outdated. Instead, here is the high-level overview of the tools I used, how it's hosted for free, and how the site is set up under the hood.
 
@@ -21,7 +21,7 @@ You don't need a starter template anymore—you can just describe what you want 
 * **Claude Code**: Generated the original working version of this site from a single prompt, suggested free GitHub hosting, and walked through the setup.
 * **Google Antigravity**: What I've used to evolve the site over time—adding the interactive Work/Life timelines, custom SVG widgets, the blog system, themes, and custom post layouts just by describing what I want to change.
 
-If you already take notes in Markdown with something like [Obsidian](https://obsidian.md/), this workflow pairs really well with it—since everything is just plain text files on disk, you can let an agent browse your notes, draft posts, or update content directly.
+If you already take notes in Markdown with something like [Obsidian](https://obsidian.md/), this workflow pairs really well with it—since everything is just plain text files on disk, you can let an agent browse your notes, draft posts, or update content directly. However with Google Neon i just asked it for in place editing on the site and it built that in like 2 minutes, and it's much better than finding the right .md file. So that's my current workflow now.
 
 ---
 

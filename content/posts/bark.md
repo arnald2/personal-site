@@ -8,7 +8,7 @@ excerpt: "As advertised: this blog is a place to put all the pictures of random 
 
 <div class="bark-experience-intro">
 <p>
-From ages 5 to 22, I don't remember giving trees much thought. Then over the last 15 years I have slowly gotten more and more obsessed with them. It started when I moved to the D.C. area after college. I had never experienced real fall and spring before. Coming from South Florida, we just have hot and hotter season. I had moved in early February, and snow had quickly lost its novelty on me after having to dig my car out for the 4th time. I was starting to think I had made a huge mistake moving. But then the spring came—and all the cherry blossoms bloomed, and the city came alive with activity, and I started to feel better about my decision.
+I don't remember giving trees much thought for most of my life. Then over the last 15 years I have slowly gotten more and more obsessed with them. It started when I moved to the D.C. area after college. I had never experienced real fall and spring before. Coming from South Florida, we just have hot and hotter season. I had moved in early February, and snow had quickly lost its novelty on me after having to dig my car out for the 4th time. I was starting to think I had made a huge mistake moving. But then the spring came—and all the cherry blossoms bloomed, and the city came alive with activity, and I started to feel better about my decision.
 </p>
 <p>
 Then in California, my love of trees went to another level. The coastal redwoods are just in a league of their own when it comes to trees. Walking among the massive red trunks, soft mulchy forest grounds, and fern undergrowth will forever be my happy place. Finally, after moving back to the East Coast and buying my first home, I got even more into trees as I tried to add some shade and landscaping to my barren backyard. I wish I could plant a billion trees—sadly, I think I already ran out of space after planting about seven skinny trees. Still, the search for the perfect trees has really awakened a new passion of mine.
@@ -62,7 +62,7 @@ This young Ceiba trunk at the Naples Botanical Garden is covered in what looks l
 </div>
 <div class="bark-card-footer">
 <p>
-As mentioned, I grew up in South Florida, but I never noticed these trees until a recent visit back home. The outer grey strips shed in vertical ribbons, revealing freshly exposed inner bark that flashes electric lime green before oxidizing through cinnamon red, burnt orange, and violet-brown. Zero saturation slider required.
+As mentioned, I grew up in South Florida, but I never noticed these trees until a recent visit back home. The outer grey strips shed in vertical ribbons, revealing freshly exposed inner bark that flashes electric lime green before oxidizing through cinnamon red, burnt orange, and violet-brown.
 </p>
 </div>
 </div>
@@ -88,7 +88,7 @@ As mentioned, I grew up in South Florida, but I never noticed these trees until 
 </div>
 <div class="bark-card-footer">
 <p>
-A picture from my recent trip to Colorado—I probably took a thousand pictures of the aspen trees, and this one is my favorite. Everywhere an old lower branch drops off an aspen, the chalk-white bark heals around the knot in a dark, almond-shaped scar that looks like a staring eye. Walk through an aspen grove in October with the yellow leaves blurred in the background, and it feels like the whole woods is quietly watching you.
+A picture from my recent trip to Colorado—I probably took a thousand pictures of the aspen trees, and this one is my favorite. Everywhere an old lower branch drops off an aspen, the chalk-white bark heals around the knot in a dark, almond-shaped scar that looks like a staring eye.
 </p>
 </div>
 </div>
@@ -140,7 +140,7 @@ On every vacation I go on, I probably end up with about five close-up pictures o
 </div>
 <div class="bark-card-footer">
 <p>
-Stepping inside a living redwood that was hollowed out by forest fires centuries ago. Half the interior wall is jet-black charcoal; the other half is warm, fibrous cinnamon heartwood spiraling up to a tiny oculus of green canopy light eighty feet overhead.
+Stepping inside a living redwood that was hollowed out by forest fires
 </p>
 </div>
 </div>
@@ -166,7 +166,7 @@ Stepping inside a living redwood that was hollowed out by forest fires centuries
 </div>
 <div class="bark-card-footer">
 <p>
-From the outside, the fibrous, foot-thick bark of an old-growth giant twists upward like braided cables supporting massive burls high up on the trunk. Against the grey skies of a cold Northern California winter, the pillar shape evokes a sense of Gothic architecture, and the spiraling fibers look like buttresses holding up the sky.
+Against the grey skies of a cold Northern California winter, the pillar shape evokes a sense of Gothic architecture, and the spiraling fibers look like buttresses holding up the sky.
 </p>
 </div>
 </div>
@@ -192,7 +192,7 @@ From the outside, the fibrous, foot-thick bark of an old-growth giant twists upw
 </div>
 <div class="bark-card-footer">
 <p>
-I visited Mallorca in 2025, and one of my favorite things there was the massive, twisted bark of the old olive trees. It almost reminds me of a dark children's fantasy novel. When a tree grows slowly enough over hundreds of years, wood stops looking rigid and starts looking like a thick liquid—folding over itself like cooled lava or melted wax.
+I visited Mallorca in 2025, and one of my favorite things there was the massive, twisted bark of the old olive trees. It almost reminds me of a dark children's fantasy novel.
 </p>
 </div>
 </div>
