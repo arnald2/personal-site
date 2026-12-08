@@ -32,7 +32,7 @@ Then in California, my love of trees went to another level. The coastal redwoods
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/thorny-vines.jpg" alt="Close-up of thorny green tree trunk wrapped in twisting vines" decoding="async">
+<img src="assets/bark/thorny-vines.jpg" width="1440" height="1800" alt="Close-up of thorny green tree trunk wrapped in twisting vines" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -58,7 +58,7 @@ This young Ceiba trunk at the Naples Botanical Garden is covered in what looks l
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/rainbow-eucalyptus.jpg" alt="Close-up of colorful peeling bark with bright green and cinnamon red vertical stripes" decoding="async">
+<img src="assets/bark/rainbow-eucalyptus.jpg" width="1350" height="1800" alt="Close-up of colorful peeling bark with bright green and cinnamon red vertical stripes" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -84,7 +84,7 @@ As mentioned, I grew up in South Florida, but I never noticed these trees until 
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/aspen-eyes.jpg" alt="White aspen tree trunks with dark eye-shaped knots and yellow autumn leaves" decoding="async">
+<img src="assets/bark/aspen-eyes.jpg" width="1044" height="1800" alt="White aspen tree trunks with dark eye-shaped knots and yellow autumn leaves" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -110,7 +110,7 @@ A picture from my recent trip to Colorado—I probably took a thousand pictures 
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/furrowed-canopy.jpg" alt="Looking straight up a deeply furrowed tree trunk toward a blue sky and yellow leaves" decoding="async">
+<img src="assets/bark/furrowed-canopy.jpg" width="1350" height="1800" alt="Looking straight up a deeply furrowed tree trunk toward a blue sky and yellow leaves" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -136,7 +136,7 @@ On every vacation I go on, I probably end up with about five close-up pictures o
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/redwood-oculus.jpg" alt="Looking up inside a hollowed-out charred redwood tree toward a small circle of green light" decoding="async">
+<img src="assets/bark/redwood-oculus.jpg" width="1800" height="1350" alt="Looking up inside a hollowed-out charred redwood tree toward a small circle of green light" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -162,7 +162,7 @@ Stepping inside a living redwood that was hollowed out by forest fires centuries
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/redwood-cathedral.jpg" alt="Towering redwood trunk with twisting fibrous bark and massive burls against green forest canopy" decoding="async">
+<img src="assets/bark/redwood-cathedral.jpg" width="1326" height="1800" alt="Towering redwood trunk with twisting fibrous bark and massive burls against green forest canopy" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -188,7 +188,7 @@ From the outside, the fibrous, foot-thick bark of an old-growth giant twists upw
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/gnarled-olive.jpg" alt="Massively gnarled and twisted ancient tree trunk with swirling wood folds" decoding="async">
+<img src="assets/bark/gnarled-olive.jpg" width="1291" height="1800" alt="Massively gnarled and twisted ancient tree trunk with swirling wood folds" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>
@@ -214,7 +214,7 @@ I visited Mallorca in 2025, and one of my favorite things there was the massive,
 </div>
 </div>
 <div class="bark-media-frame">
-<img src="assets/bark/hollow-birch-log.jpg" alt="Hollowed fallen birch log with radial wood cracks and a single green plant stem growing in front of the dark opening" decoding="async">
+<img src="assets/bark/hollow-birch-log.jpg" width="1800" height="1200" alt="Hollowed fallen birch log with radial wood cracks and a single green plant stem growing in front of the dark opening" decoding="async">
 </div>
 <div class="bark-card-footer">
 <p>

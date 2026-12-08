@@ -983,31 +983,28 @@
 
 /* --------------------------------------------------
    "Bark" — Morphing Vector & Atmosphere Blog Experience
+   (Zero-paint, GPU-composited scene stack)
 -------------------------------------------------- */
 body.bark-mode-active {
-    --primary: var(--bark-bg, #0d160e);
-    --secondary: var(--bark-surface, rgba(18, 33, 20, 0.78));
-    --card-bg: var(--bark-surface, rgba(18, 33, 20, 0.78));
-    --border: var(--bark-border, rgba(120, 196, 86, 0.28));
-    --accent: var(--bark-accent, #80e055);
-    --accent-glow: var(--bark-glow, rgba(128, 224, 85, 0.22));
-    --text: var(--bark-text, #eef7ea);
-    --text-muted: var(--bark-muted, #9ab892);
-    background-color: var(--bark-bg, #0d160e) !important;
-    background-image: radial-gradient(
-        circle at 50% 38%,
-        var(--bark-glow, rgba(128, 224, 85, 0.2)) 0%,
-        transparent 72%
-    ) !important;
-    color: var(--bark-text, #eef7ea);
+    --primary: #08150c;
+    --secondary: rgba(16, 22, 18, 0.86);
+    --card-bg: rgba(16, 22, 18, 0.88);
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #9be548;
+    --accent-glow: rgba(155, 229, 72, 0.22);
+    --text: #f3f6f4;
+    --text-muted: #a6b8ad;
+    background-color: #08150c !important;
+    background-image: none !important;
+    color: var(--text);
     transition: none;
 }
 
 body.bark-mode-active::before {
-    opacity: 0.25;
+    display: none;
 }
 
-/* Full-Viewport Fixed Vector Stage Behind the Blog */
+/* Full-Viewport Fixed GPU-Composited Stage Behind the Blog */
 .bark-ambient-stage {
     position: fixed;
     inset: 0;
@@ -1016,29 +1013,81 @@ body.bark-mode-active::before {
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
+    contain: strict;
 }
 
-.bark-stage-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.bark-bg-layer {
+.bark-scene {
+    position: absolute;
+    inset: 0;
     opacity: 0;
+    visibility: hidden;
+    overflow: hidden;
+    contain: strict;
     will-change: opacity;
 }
 
-.bark-bg-layer.active {
-    opacity: 1;
+.bark-scene[data-layer="thorns"] {
+    background-color: #08150c;
+    background-image: radial-gradient(circle at 50% 38%, rgba(128, 224, 85, 0.26) 0%, transparent 72%);
 }
 
-.bark-bg-layer .warp-group-a,
-.bark-bg-layer .warp-group-b {
+.bark-scene[data-layer="rainbow"] {
+    background-color: #16100e;
+    background-image: radial-gradient(circle at 50% 38%, rgba(224, 109, 59, 0.28) 0%, transparent 72%);
+}
+
+.bark-scene[data-layer="aspen"] {
+    background-color: #0f1419;
+    background-image: radial-gradient(circle at 50% 38%, rgba(245, 184, 46, 0.24) 0%, transparent 72%);
+}
+
+.bark-scene[data-layer="furrowed"] {
+    background-color: #091322;
+    background-image:
+        radial-gradient(circle at 50% 8%, rgba(56, 189, 248, 0.36) 0%, rgba(234, 179, 8, 0.14) 36%, transparent 66%),
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.2) 0%, transparent 72%);
+}
+
+.bark-scene[data-layer="oculus"] {
+    background-color: #0d0705;
+    background-image: radial-gradient(circle at 50% 50%, rgba(110, 231, 183, 0.28) 0%, rgba(224, 114, 60, 0.22) 32%, transparent 68%);
+}
+
+.bark-scene[data-layer="cathedral"] {
+    background-color: #07120a;
+    background-image: radial-gradient(circle at 50% 38%, rgba(163, 230, 53, 0.24) 0%, transparent 72%);
+}
+
+.bark-scene[data-layer="gnarled"] {
+    background-color: #14100c;
+    background-image: radial-gradient(circle at 50% 38%, rgba(222, 176, 124, 0.24) 0%, transparent 72%);
+}
+
+.bark-scene[data-layer="portal"] {
+    background-color: #080b07;
+    background-image: radial-gradient(circle at 50% 44%, rgba(132, 204, 22, 0.24) 0%, transparent 70%);
+}
+
+/* Independent HTML-level SVG planes promoted to GPU textures ONLY while visible */
+.bark-plane {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    display: block;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+}
+
+.bark-scene[data-layer="furrowed"] .bark-plane-a {
+    transform-origin: 50% 10%;
+}
+
+.bark-scene.is-visible .bark-plane {
     will-change: transform;
 }
 
-/* Floating Bottom-Right Bark Specimen HUD Pill */
+/* Floating Bottom-Right Bark Specimen HUD Pill (lightweight, transitions only on specimen change) */
 .bark-floating-hud {
     position: fixed;
     bottom: 1.5rem;
@@ -1049,25 +1098,26 @@ body.bark-mode-active::before {
     gap: 0.6rem;
     padding: 0.55rem 1rem;
     border-radius: 999px;
-    background: var(--bark-surface, rgba(15, 23, 18, 0.82));
-    border: 1px solid var(--bark-border, rgba(128, 224, 85, 0.35));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px var(--bark-glow, rgba(128, 224, 85, 0.18));
+    background: rgba(12, 18, 14, 0.92);
+    background: color-mix(in srgb, var(--hud-bg, #0d160e) 90%, #000000);
+    border: 1px solid var(--hud-border, rgba(128, 224, 85, 0.35));
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
     font-family: var(--font-mono);
     font-size: 0.74rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--bark-text, #f4f4f7);
+    color: #f4f7f5;
     pointer-events: none;
+    transition: background-color 0.45s ease, border-color 0.45s ease;
 }
 
 .bark-hud-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--bark-accent, #80e055);
-    box-shadow: 0 0 10px var(--bark-accent, #80e055);
+    background: var(--hud-accent, #80e055);
+    box-shadow: 0 0 10px var(--hud-accent, #80e055);
+    transition: background-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 /* Widen the single-post container in Bark mode so photos and side vectors breathe */
@@ -1079,20 +1129,19 @@ body.bark-mode-active .blog-post-content {
 }
 
 .bark-experience-intro {
-    background: var(--bark-surface, rgba(18, 33, 20, 0.72));
-    border: 1px solid var(--bark-border, rgba(128, 224, 85, 0.25));
+    background: rgba(12, 24, 15, 0.86);
+    border: 1px solid rgba(128, 224, 85, 0.28);
     border-radius: var(--radius-lg);
     padding: 1.75rem 2rem;
     margin-bottom: 3.5rem;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.48);
+    contain: layout style;
 }
 
 .bark-experience-intro .bark-lead {
     font-size: 1.2rem;
     font-weight: 500;
-    color: var(--bark-text, var(--text));
+    color: #eef7eb;
     margin-bottom: 1rem;
 }
 
@@ -1109,19 +1158,95 @@ body.bark-mode-active .blog-post-content {
 
 .bark-specimen {
     scroll-margin-top: 6rem;
-    perspective: 1000px;
+    --card-surface: rgba(14, 30, 18, 0.88);
+    --card-border: rgba(126, 217, 87, 0.30);
+    --card-accent: #80e055;
+    --card-text: #eef7eb;
+    --card-muted: #a7c4a0;
+    --card-glow: rgba(128, 224, 85, 0.20);
+}
+
+.bark-specimen[data-bark-theme="thorns"] {
+    --card-surface: rgba(13, 29, 17, 0.88);
+    --card-border: rgba(126, 217, 87, 0.32);
+    --card-accent: #80e055;
+    --card-text: #eef7eb;
+    --card-muted: #a7c4a0;
+    --card-glow: rgba(128, 224, 85, 0.22);
+}
+
+.bark-specimen[data-bark-theme="rainbow"] {
+    --card-surface: rgba(30, 20, 17, 0.88);
+    --card-border: rgba(224, 122, 60, 0.35);
+    --card-accent: #9be548;
+    --card-text: #faf3ee;
+    --card-muted: #cbb8ab;
+    --card-glow: rgba(224, 109, 59, 0.24);
+}
+
+.bark-specimen[data-bark-theme="aspen"] {
+    --card-surface: rgba(20, 27, 34, 0.88);
+    --card-border: rgba(245, 184, 46, 0.35);
+    --card-accent: #f5b82e;
+    --card-text: #f4f7fa;
+    --card-muted: #9fb0c2;
+    --card-glow: rgba(245, 184, 46, 0.22);
+}
+
+.bark-specimen[data-bark-theme="furrowed"] {
+    --card-surface: rgba(14, 26, 44, 0.88);
+    --card-border: rgba(56, 189, 248, 0.35);
+    --card-accent: #38bdf8;
+    --card-text: #f0f7ff;
+    --card-muted: #9db7d4;
+    --card-glow: rgba(56, 189, 248, 0.22);
+}
+
+.bark-specimen[data-bark-theme="oculus"] {
+    --card-surface: rgba(24, 13, 9, 0.89);
+    --card-border: rgba(224, 114, 60, 0.38);
+    --card-accent: #e87842;
+    --card-text: #fcefe8;
+    --card-muted: #c7a493;
+    --card-glow: rgba(232, 120, 66, 0.24);
+}
+
+.bark-specimen[data-bark-theme="cathedral"] {
+    --card-surface: rgba(14, 28, 17, 0.88);
+    --card-border: rgba(163, 230, 53, 0.32);
+    --card-accent: #a3e635;
+    --card-text: #f1f8ef;
+    --card-muted: #a6c2a2;
+    --card-glow: rgba(163, 230, 53, 0.20);
+}
+
+.bark-specimen[data-bark-theme="gnarled"] {
+    --card-surface: rgba(28, 22, 17, 0.89);
+    --card-border: rgba(212, 163, 115, 0.35);
+    --card-accent: #deb07c;
+    --card-text: #f7f1ea;
+    --card-muted: #bfb09f;
+    --card-glow: rgba(222, 176, 124, 0.22);
+}
+
+.bark-specimen[data-bark-theme="portal"] {
+    --card-surface: rgba(16, 21, 14, 0.89);
+    --card-border: rgba(132, 204, 22, 0.35);
+    --card-accent: #84cc16;
+    --card-text: #f2f7ed;
+    --card-muted: #a8b89f;
+    --card-glow: rgba(132, 204, 22, 0.20);
 }
 
 .bark-specimen-card {
-    background: var(--bark-surface, rgba(18, 24, 20, 0.78));
-    border: 1px solid var(--bark-border, rgba(255, 255, 255, 0.14));
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
     border-radius: 20px;
     padding: 1.85rem;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     box-shadow:
-        0 24px 55px -15px rgba(0, 0, 0, 0.6),
-        0 0 42px -8px var(--bark-glow, rgba(128, 224, 85, 0.18));
+        0 20px 44px -14px rgba(0, 0, 0, 0.56),
+        0 0 32px -10px var(--card-glow);
+    contain: layout style;
 }
 
 .bark-card-header {
@@ -1132,7 +1257,7 @@ body.bark-mode-active .blog-post-content {
     flex-wrap: wrap;
     padding-bottom: 1.35rem;
     margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--bark-border, rgba(255, 255, 255, 0.12));
+    border-bottom: 1px solid var(--card-border);
 }
 
 .bark-specimen-meta {
@@ -1148,7 +1273,7 @@ body.bark-mode-active .blog-post-content {
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--bark-accent, var(--accent));
+    color: var(--card-accent);
 }
 
 .blog-post-content .bark-specimen-title {
@@ -1156,7 +1281,7 @@ body.bark-mode-active .blog-post-content {
     font-weight: 800;
     margin: 0.1rem 0 0.15rem;
     padding-bottom: 0;
-    color: var(--bark-text, var(--text));
+    color: var(--card-text);
     letter-spacing: -0.02em;
 }
 
@@ -1167,7 +1292,7 @@ body.bark-mode-active .blog-post-content {
 .bark-specimen-subtitle {
     font-family: var(--font-mono);
     font-size: 0.8rem;
-    color: var(--bark-muted, var(--text-muted));
+    color: var(--card-muted);
 }
 
 /* Extracted Bark Color Swatches */
@@ -1178,7 +1303,7 @@ body.bark-mode-active .blog-post-content {
     padding: 0.4rem 0.6rem;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.28);
-    border: 1px solid var(--bark-border, rgba(255, 255, 255, 0.12));
+    border: 1px solid var(--card-border);
 }
 
 .bark-swatch-strip span {
@@ -1209,7 +1334,7 @@ body.bark-mode-active .blog-post-content {
     border-radius: 14px;
     overflow: hidden;
     background: rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--bark-border, rgba(255, 255, 255, 0.14));
+    border: 1px solid var(--card-border);
     box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.55);
 }
 
@@ -1217,6 +1342,7 @@ body.bark-mode-active .blog-post-content {
     margin: 0 !important;
     border: none !important;
     width: 100%;
+    height: auto;
     max-height: 76vh;
     object-fit: cover;
     display: block;
@@ -1226,14 +1352,14 @@ body.bark-mode-active .blog-post-content {
 .bark-card-footer {
     margin-top: 1.35rem;
     padding-top: 1.1rem;
-    border-top: 1px dashed var(--bark-border, rgba(255, 255, 255, 0.12));
+    border-top: 1px dashed var(--card-border);
 }
 
 .blog-post-content .bark-card-footer p {
     margin-bottom: 0;
     font-size: 1.02rem;
     line-height: 1.75;
-    color: var(--bark-text, var(--text));
+    color: var(--card-text);
     opacity: 0.92;
 }
 

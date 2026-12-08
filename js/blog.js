@@ -1,7 +1,10 @@
 // Blog functionality with Artisanal Rotary Tag Selector & "Bark" Morphing Vector Experience
 let currentFilterTag = 'All';
 let barkScrollHandler = null;
+let barkResizeHandler = null;
+let barkResizeObserver = null;
 let barkAnimFrame = null;
+let barkMeasureFrame = null;
 
 function getSlug(title) {
     return title.toLowerCase()
@@ -439,8 +442,8 @@ function getBarkStudyBadgeSVG(themeKey) {
     }
 }
 
-// Build the 8 Full-Viewport Warping Vector Background Layers
-function buildFullViewportBarkSVG() {
+// Build the 8 Independent GPU-Composited Full-Viewport Bark Scene Layers
+function buildFullViewportBarkScenes() {
     // 1. THORNS: Multi-faceted geometric thorn cones & weaving Bezier vine tendrils
     const thornsCones = [];
     const coneCoords = [
@@ -460,7 +463,7 @@ function buildFullViewportBarkSVG() {
         `);
     });
 
-    // 2.ASPEN EYES: Vertical birch trunks & tracking lenticel eyes
+    // 3. ASPEN EYES: Vertical birch trunks & lenticel eyes
     const aspenEyes = [
         [130, 220, 1.1], [130, 560, 0.95], [280, 380, 0.85], [280, 720, 1.0],
         [1160, 250, 0.9], [1160, 610, 1.05], [1310, 410, 1.1], [1310, 740, 0.85]
@@ -468,8 +471,8 @@ function buildFullViewportBarkSVG() {
         <g transform="translate(${ex}, ${ey}) scale(${sc})">
             <path d="M-48,0 Q0,-28 48,0 Q0,28 -48,0 Z" fill="#0b0f14" fill-opacity="0.75" stroke="#94a3b8" stroke-width="1.8" stroke-opacity="0.5"/>
             <path d="M-62,0 Q0,-36 62,0 Q0,36 -62,0" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"/>
-            <circle class="bark-warp-pupil" cx="0" cy="0" r="11" fill="#020617" stroke="#f5b82e" stroke-width="1.5" stroke-opacity="0.65"/>
-            <circle class="bark-warp-pupil" cx="-3" cy="-3" r="3" fill="#f5b82e" opacity="0.6"/>
+            <circle cx="0" cy="0" r="11" fill="#020617" stroke="#f5b82e" stroke-width="1.5" stroke-opacity="0.65"/>
+            <circle cx="-3" cy="-3" r="3" fill="#f5b82e" opacity="0.6"/>
         </g>
     `).join('');
 
@@ -494,47 +497,34 @@ function buildFullViewportBarkSVG() {
         portalRays.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#cbd5e1" stroke-width="${deg % 20 === 0 ? '1.8' : '1'}" opacity="0.24" />`);
     }
 
+    const svgOpen = (cls) => `<svg class="bark-plane ${cls}" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+
     return `
-        <svg class="bark-stage-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-            <defs>
-                <radialGradient id="oculus-center-glow" cx="50%" cy="50%" r="45%">
-                    <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.38"/>
-                    <stop offset="35%" stop-color="#e0723c" stop-opacity="0.22"/>
-                    <stop offset="100%" stop-color="#0d0705" stop-opacity="0"/>
-                </radialGradient>
-
-                <radialGradient id="furrowed-sky-glow" cx="50%" cy="8%" r="55%">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>
-                    <stop offset="40%" stop-color="#eab308" stop-opacity="0.16"/>
-                    <stop offset="100%" stop-color="#091322" stop-opacity="0"/>
-                </radialGradient>
-            </defs>
-
-            <!-- 01: THORNS & VINES LAYER -->
-            <g class="bark-bg-layer active" data-layer="thorns">
-                <!-- Chlorophyll Vertical Bark Striations -->
+        <!-- 01: THORNS & VINES SCENE -->
+        <div class="bark-scene" data-layer="thorns">
+            ${svgOpen('bark-plane-a')}
                 <g opacity="0.25" stroke="#4d8c3a" stroke-width="2" stroke-dasharray="18 10">
                     <line x1="120" y1="0" x2="120" y2="900"/>
                     <line x1="240" y1="0" x2="240" y2="900"/>
                     <line x1="1200" y1="0" x2="1200" y2="900"/>
                     <line x1="1320" y1="0" x2="1320" y2="900"/>
                 </g>
-                <!-- Geometric Thorn Cones -->
-                <g class="warp-group-a">
-                    ${thornsCones.join('')}
-                </g>
-                <!-- Weaving Golden-Ochre Strangler Vines -->
-                <g class="warp-group-b" fill="none" stroke-linecap="round">
+                ${thornsCones.join('')}
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g fill="none" stroke-linecap="round">
                     <path d="M-100,160 C320,40 620,310 1020,140 C1240,50 1380,190 1540,120" stroke="#d9823b" stroke-width="5" opacity="0.42"/>
                     <path d="M-100,340 C280,480 680,190 1120,390 C1310,470 1420,330 1540,380" stroke="#e6a15c" stroke-width="3.5" opacity="0.36"/>
                     <path d="M-100,580 C380,420 740,720 1160,520 C1340,430 1440,610 1540,560" stroke="#d9823b" stroke-width="4.5" opacity="0.4"/>
                     <path d="M-100,760 C340,860 760,620 1180,790 C1350,850 1450,730 1540,770" stroke="#80e055" stroke-width="2.5" opacity="0.32"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 02: RAINBOW EUCALYPTUS LAYER -->
-            <g class="bark-bg-layer" data-layer="rainbow">
-                <g class="warp-group-a" opacity="0.36">
+        <!-- 02: RAINBOW EUCALYPTUS SCENE -->
+        <div class="bark-scene" data-layer="rainbow">
+            ${svgOpen('bark-plane-a')}
+                <g opacity="0.36">
                     <path d="M40,-100 C95,220 -10,560 55,1000 L175,1000 C115,560 215,220 160,-100 Z" fill="#5b6059"/>
                     <path d="M175,-100 C235,240 130,580 190,1000 L275,1000 C215,580 315,240 255,-100 Z" fill="#8ec947"/>
                     <path d="M275,-100 C335,260 235,600 295,1000 L420,1000 C360,600 460,260 400,-100 Z" fill="#b84a27"/>
@@ -542,28 +532,30 @@ function buildFullViewportBarkSVG() {
                     <path d="M1185,-100 C1245,240 1145,580 1205,1000 L1295,1000 C1235,580 1335,240 1275,-100 Z" fill="#8ec947"/>
                     <path d="M1295,-100 C1355,220 1255,560 1315,1000 L1420,1000 C1360,560 1460,220 1400,-100 Z" fill="#b84a27"/>
                 </g>
-                <g class="warp-group-b" fill="none" stroke-width="2.2" opacity="0.45">
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g fill="none" stroke-width="2.2" opacity="0.45">
                     <path d="M175,-100 C235,240 130,580 190,1000" stroke="#bef264"/>
                     <path d="M275,-100 C335,260 235,600 295,1000" stroke="#fdba74"/>
                     <path d="M1185,-100 C1245,240 1145,580 1205,1000" stroke="#bef264"/>
                     <path d="M1295,-100 C1355,220 1255,560 1315,1000" stroke="#fdba74"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 03: ASPEN EYES LAYER -->
-            <g class="bark-bg-layer" data-layer="aspen">
-                <!-- Vertical Silver Birch Trunks -->
+        <!-- 03: ASPEN EYES SCENE -->
+        <div class="bark-scene" data-layer="aspen">
+            ${svgOpen('bark-plane-a')}
                 <g opacity="0.22" fill="#cbd5e1">
                     <rect x="65" y="-50" width="130" height="1000" rx="8"/>
                     <rect x="230" y="-50" width="100" height="1000" rx="8"/>
                     <rect x="1110" y="-50" width="100" height="1000" rx="8"/>
                     <rect x="1245" y="-50" width="130" height="1000" rx="8"/>
                 </g>
-                <g class="warp-group-a">
-                    ${aspenEyes}
-                </g>
-                <!-- Drifting Golden Autumn Leaves -->
-                <g class="warp-group-b" fill="#f5b82e" opacity="0.42">
+                ${aspenEyes}
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g fill="#f5b82e" opacity="0.42">
                     <circle cx="210" cy="140" r="14"/>
                     <circle cx="380" cy="280" r="9"/>
                     <circle cx="190" cy="490" r="12"/>
@@ -571,28 +563,28 @@ function buildFullViewportBarkSVG() {
                     <circle cx="1230" cy="340" r="10"/>
                     <circle cx="1090" cy="680" r="13"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 04: FURROWED SKYWARD CANOPY LAYER -->
-            <g class="bark-bg-layer" data-layer="furrowed">
-                <circle cx="720" cy="70" r="460" fill="url(#furrowed-sky-glow)"/>
-                <!-- 1-Point Perspective Converging Bark Ridges -->
-                <g class="warp-group-a" fill="none" stroke="#9a8b78" stroke-width="2.2" opacity="0.38">
+        <!-- 04: FURROWED SKYWARD CANOPY SCENE -->
+        <div class="bark-scene" data-layer="furrowed">
+            ${svgOpen('bark-plane-a')}
+                <g fill="none" stroke="#9a8b78" stroke-width="2.2" opacity="0.38">
                     <path d="M-80,920 L680,70 M80,920 L690,70 M240,920 L700,70 M400,920 L710,70 M560,920 L716,70"/>
                     <path d="M880,920 L724,70 M1040,920 L730,70 M1200,920 L740,70 M1360,920 L750,70 M1520,920 L760,70"/>
-                    <!-- Braided Diamond Cross-Fissures -->
                     <path d="M40,780 L190,640 L310,760 L460,610 L590,730 L720,590 L850,730 L980,610 L1130,760 L1250,640 L1400,780" stroke="#38bdf8" stroke-width="1.5" opacity="0.45"/>
                     <path d="M180,540 L310,430 L430,520 L560,400 L720,490 L880,400 L1010,520 L1130,430 L1260,540" stroke="#eab308" stroke-width="1.4" opacity="0.45"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 05: REDWOOD OCULUS CHIMNEY LAYER -->
-            <g class="bark-bg-layer" data-layer="oculus">
-                <circle cx="720" cy="450" r="520" fill="url(#oculus-center-glow)"/>
-                <g class="warp-group-a">
-                    ${oculusRings}
-                </g>
-                <g class="warp-group-b" stroke="#e87842" stroke-width="1.8" opacity="0.35">
+        <!-- 05: REDWOOD OCULUS CHIMNEY SCENE -->
+        <div class="bark-scene" data-layer="oculus">
+            ${svgOpen('bark-plane-a')}
+                ${oculusRings}
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g stroke="#e87842" stroke-width="1.8" opacity="0.35">
                     <line x1="720" y1="450" x2="120" y2="920"/>
                     <line x1="720" y1="450" x2="380" y2="920"/>
                     <line x1="720" y1="450" x2="720" y2="920"/>
@@ -600,11 +592,13 @@ function buildFullViewportBarkSVG() {
                     <line x1="720" y1="450" x2="1320" y2="920"/>
                     <circle cx="720" cy="450" r="46" fill="rgba(110,231,183,0.18)" stroke="#6ee7b7" stroke-width="2.5"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 06: CATHEDRAL REDWOOD BUTTRESS LAYER -->
-            <g class="bark-bg-layer" data-layer="cathedral">
-                <g class="warp-group-a" fill="none" stroke-linecap="round" opacity="0.42">
+        <!-- 06: CATHEDRAL REDWOOD BUTTRESS SCENE -->
+        <div class="bark-scene" data-layer="cathedral">
+            ${svgOpen('bark-plane-a')}
+                <g fill="none" stroke-linecap="round" opacity="0.42">
                     <path d="M60,920 C140,620 340,420 560,40" stroke="#c86432" stroke-width="4.5"/>
                     <path d="M180,920 C250,640 420,440 620,40" stroke="#e07a47" stroke-width="3"/>
                     <path d="M320,920 C390,660 510,450 670,40" stroke="#a3e635" stroke-width="2" stroke-dasharray="12 8"/>
@@ -612,101 +606,53 @@ function buildFullViewportBarkSVG() {
                     <path d="M1260,920 C1190,640 1020,440 820,40" stroke="#e07a47" stroke-width="3"/>
                     <path d="M1120,920 C1050,660 930,450 770,40" stroke="#a3e635" stroke-width="2" stroke-dasharray="12 8"/>
                 </g>
-                <!-- Massive Burls -->
-                <g class="warp-group-b" fill="#1b110c" fill-opacity="0.55" stroke="#c86432" stroke-width="2" opacity="0.45">
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g fill="#1b110c" fill-opacity="0.55" stroke="#c86432" stroke-width="2" opacity="0.45">
                     <ellipse cx="380" cy="290" rx="110" ry="54" transform="rotate(-18 380 290)"/>
                     <ellipse cx="1060" cy="310" rx="115" ry="56" transform="rotate(18 1060 310)"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 07: GNARLED MOLTEN BURL TOPOGRAPHY LAYER -->
-            <g class="bark-bg-layer" data-layer="gnarled">
-                <g class="warp-group-a" fill="none" opacity="0.38">
+        <!-- 07: GNARLED MOLTEN BURL TOPOGRAPHY SCENE -->
+        <div class="bark-scene" data-layer="gnarled">
+            ${svgOpen('bark-plane-a')}
+                <g fill="none" opacity="0.38">
                     <path d="M-80,220 C240,40 480,420 760,210 C1040,0 1240,360 1520,180" stroke="#deb07c" stroke-width="2.5"/>
                     <path d="M-80,360 C260,180 510,560 790,350 C1070,140 1260,500 1520,320" stroke="#9c8268" stroke-width="2"/>
                     <path d="M-80,520 C220,340 490,720 770,510 C1050,300 1250,660 1520,480" stroke="#c7b8a5" stroke-width="1.8" stroke-dasharray="14 6"/>
                     <path d="M-80,680 C250,500 520,860 800,660 C1080,460 1270,820 1520,640" stroke="#deb07c" stroke-width="2.2"/>
                 </g>
-                <g class="warp-group-b" fill="none" stroke="#deb07c" opacity="0.34">
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g fill="none" stroke="#deb07c" opacity="0.34">
                     <ellipse cx="220" cy="440" rx="140" ry="85" transform="rotate(24 220 440)" stroke-width="2"/>
                     <ellipse cx="220" cy="440" rx="85" ry="48" transform="rotate(24 220 440)" stroke-width="1.5"/>
                     <ellipse cx="1220" cy="460" rx="145" ry="88" transform="rotate(-22 1220 460)" stroke-width="2"/>
                     <ellipse cx="1220" cy="460" rx="88" ry="50" transform="rotate(-22 1220 460)" stroke-width="1.5"/>
                 </g>
-            </g>
+            </svg>
+        </div>
 
-            <!-- 08: HOLLOW BIRCH LOG PORTAL LAYER -->
-            <g class="bark-bg-layer" data-layer="portal">
-                <g class="warp-group-a">
-                    <circle cx="720" cy="450" r="390" fill="none" stroke="#e2e8f0" stroke-width="6" stroke-dasharray="28 14" opacity="0.22"/>
-                    <circle cx="720" cy="450" r="280" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="10 12" opacity="0.28"/>
-                    <circle cx="720" cy="450" r="185" fill="#030503" fill-opacity="0.65" stroke="#84cc16" stroke-width="1.5" stroke-opacity="0.35"/>
-                    ${portalRays.join('')}
-                </g>
-                <!-- Rising Green Wildflower Sprout -->
-                <g class="warp-group-b" stroke="#84cc16" fill="none" opacity="0.55">
+        <!-- 08: HOLLOW BIRCH LOG PORTAL SCENE -->
+        <div class="bark-scene" data-layer="portal">
+            ${svgOpen('bark-plane-a')}
+                <circle cx="720" cy="450" r="390" fill="none" stroke="#e2e8f0" stroke-width="6" stroke-dasharray="28 14" opacity="0.22"/>
+                <circle cx="720" cy="450" r="280" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="10 12" opacity="0.28"/>
+                <circle cx="720" cy="450" r="185" fill="#030503" fill-opacity="0.65" stroke="#84cc16" stroke-width="1.5" stroke-opacity="0.35"/>
+                ${portalRays.join('')}
+            </svg>
+            ${svgOpen('bark-plane-b')}
+                <g stroke="#84cc16" fill="none" opacity="0.55">
                     <path d="M760,880 Q735,640 765,360" stroke-width="3.5" stroke-linecap="round"/>
                     <circle cx="765" cy="355" r="7" fill="#d9f99d"/>
                     <ellipse cx="745" cy="460" rx="18" ry="7" transform="rotate(-28 745 460)" fill="#84cc16" fill-opacity="0.4"/>
                     <ellipse cx="782" cy="530" rx="18" ry="7" transform="rotate(28 782 530)" fill="#84cc16" fill-opacity="0.4"/>
                 </g>
-            </g>
-        </svg>
-        <div class="bark-floating-hud" id="bark-floating-hud">
-            <span class="bark-hud-dot"></span>
-            <span class="bark-hud-label" id="bark-hud-label">01 · Armored Ceiba & Vines</span>
+            </svg>
         </div>
     `;
-}
-
-// Parse any '#rrggbb' or 'rgba(r, g, b, a)' string into [r, g, b, a]
-function parseBarkColor(str) {
-    if (!str) return [13, 22, 14, 1];
-    const trimmed = str.trim();
-    if (trimmed.startsWith('#')) {
-        const hex = trimmed.slice(1);
-        const full = hex.length === 3
-            ? hex.split('').map(c => c + c).join('')
-            : hex;
-        const num = parseInt(full, 16);
-        return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 1];
-    }
-    const m = trimmed.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-    if (m) {
-        return [
-            parseFloat(m[1]),
-            parseFloat(m[2]),
-            parseFloat(m[3]),
-            m[4] !== undefined ? parseFloat(m[4]) : 1
-        ];
-    }
-    return [13, 22, 14, 1];
-}
-
-const PARSED_BARK_THEMES = {};
-Object.keys(BARK_THEMES).forEach(key => {
-    const t = BARK_THEMES[key];
-    PARSED_BARK_THEMES[key] = {
-        bg: parseBarkColor(t.bg),
-        surface: parseBarkColor(t.surface),
-        border: parseBarkColor(t.border),
-        accent: parseBarkColor(t.accent),
-        secondary: parseBarkColor(t.secondary),
-        text: parseBarkColor(t.text),
-        muted: parseBarkColor(t.muted),
-        glow: parseBarkColor(t.glow)
-    };
-});
-
-function mixColorString(c1, c2, t) {
-    const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
-    const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
-    const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
-    const a = c1[3] + (c2[3] - c1[3]) * t;
-    if (a >= 0.999) {
-        return `rgb(${r}, ${g}, ${b})`;
-    }
-    return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 }
 
 function smoothstep(x) {
@@ -734,171 +680,256 @@ function initBarkExperience() {
         }
     });
 
-    // Create full-viewport fixed background stage
+    // Create full-viewport fixed GPU-composited background stage
     const stage = document.createElement('div');
     stage.id = 'bark-ambient-stage';
     stage.className = 'bark-ambient-stage';
-    stage.innerHTML = buildFullViewportBarkSVG();
+    stage.innerHTML = buildFullViewportBarkScenes();
     document.body.prepend(stage);
 
-    const bgLayers = Array.from(stage.querySelectorAll('.bark-bg-layer'));
-    const layerMap = {};
-    bgLayers.forEach(layer => {
-        const key = layer.getAttribute('data-layer');
-        layerMap[key] = {
-            el: layer,
-            groupA: layer.querySelector('.warp-group-a'),
-            groupB: layer.querySelector('.warp-group-b')
-        };
-    });
+    // Create lightweight floating HUD pill (updates only on specimen boundary crossings)
+    const hud = document.createElement('div');
+    hud.id = 'bark-floating-hud';
+    hud.className = 'bark-floating-hud';
+    hud.innerHTML = `
+        <span class="bark-hud-dot"></span>
+        <span class="bark-hud-label" id="bark-hud-label">01 · Armored Ceiba & Vines</span>
+    `;
+    document.body.appendChild(hud);
+    const hudLabel = hud.querySelector('#bark-hud-label');
 
-    const hudLabel = stage.querySelector('#bark-hud-label');
-    let currentHudText = '';
+    // Index all 8 scene layers and track their last-applied DOM values to skip redundant writes
+    const sceneEls = Array.from(stage.querySelectorAll('.bark-scene'));
+    const sceneList = sceneEls.map(el => ({
+        key: el.getAttribute('data-layer'),
+        el,
+        planeA: el.querySelector('.bark-plane-a'),
+        planeB: el.querySelector('.bark-plane-b'),
+        visible: false,
+        zIndex: '',
+        opacity: '-1',
+        tfA: '',
+        tfB: ''
+    }));
+    const sceneByKey = {};
+    sceneList.forEach(s => { sceneByKey[s.key] = s; });
 
-    // Smooth inertial scroll state (damped lerp loop)
-    let targetScrollY = window.scrollY || window.pageYOffset || 0;
-    let smoothedScrollY = targetScrollY;
-    let isTicking = false;
+    // Cached layout metrics — ZERO getBoundingClientRect() calls inside the scroll animation loop
+    let cachedVh = window.innerHeight || 800;
+    let specimenMetrics = specimens.map(sec => ({
+        sec,
+        center: 0,
+        themeKey: sec.getAttribute('data-bark-theme') || 'thorns',
+        themeName: sec.getAttribute('data-bark-name') || 'Bark Specimen'
+    }));
 
-    function applyLayerWarp(themeKey, p) {
-        const entry = layerMap[themeKey];
-        if (!entry) return;
-        const { groupA, groupB } = entry;
-
-        if (groupA) {
-            if (themeKey === 'oculus' || themeKey === 'portal') {
-                groupA.style.transform = `translate3d(0, ${(p * -18).toFixed(2)}px, 0) rotate(${(p * 14).toFixed(2)}deg)`;
-                groupA.style.transformOrigin = '720px 450px';
-            } else if (themeKey === 'furrowed') {
-                groupA.style.transform = `translate3d(0, ${(p * -28).toFixed(2)}px, 0)`;
-                groupA.style.transformOrigin = '720px 80px';
-            } else if (themeKey === 'rainbow') {
-                groupA.style.transform = `translate3d(0, ${(p * -42).toFixed(2)}px, 0)`;
-                groupA.style.transformOrigin = '720px 450px';
-            } else {
-                groupA.style.transform = `translate3d(${(p * -24).toFixed(2)}px, ${(p * -22).toFixed(2)}px, 0)`;
-                groupA.style.transformOrigin = '720px 450px';
-            }
-        }
-        if (groupB) {
-            groupB.style.transform = `translate3d(${(p * 28).toFixed(2)}px, ${(p * -30).toFixed(2)}px, 0) rotate(${(p * -4).toFixed(2)}deg)`;
-            groupB.style.transformOrigin = '720px 450px';
+    function measureSpecimens() {
+        cachedVh = window.innerHeight || 800;
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        for (let i = 0; i < specimenMetrics.length; i++) {
+            const item = specimenMetrics[i];
+            const rect = item.sec.getBoundingClientRect();
+            item.center = rect.top + scrollY + rect.height * 0.5;
         }
     }
 
-    function renderBarkFrame() {
+    function scheduleMeasure() {
+        if (barkMeasureFrame) cancelAnimationFrame(barkMeasureFrame);
+        barkMeasureFrame = requestAnimationFrame(() => {
+            barkMeasureFrame = null;
+            measureSpecimens();
+            scheduleFrame();
+        });
+    }
+
+    // Re-measure cleanly on resize or gallery height change (e.g. image decode)
+    barkResizeHandler = scheduleMeasure;
+    window.addEventListener('resize', barkResizeHandler, { passive: true });
+
+    const galleryStream = document.querySelector('.bark-gallery-stream');
+    if (galleryStream && typeof ResizeObserver === 'function') {
+        barkResizeObserver = new ResizeObserver(scheduleMeasure);
+        barkResizeObserver.observe(galleryStream);
+    }
+
+    measureSpecimens();
+
+    let currentHudTheme = '';
+    let targetScrollY = window.scrollY || window.pageYOffset || 0;
+    let smoothedScrollY = targetScrollY;
+    let lastTimestamp = 0;
+    let isTicking = false;
+
+    function updateSceneVisual(scene, visible, zIndex, opacityStr) {
+        if (scene.visible !== visible) {
+            scene.visible = visible;
+            scene.el.classList.toggle('is-visible', visible);
+            scene.el.style.visibility = visible ? 'visible' : 'hidden';
+        }
+        if (visible) {
+            if (scene.zIndex !== zIndex) {
+                scene.zIndex = zIndex;
+                scene.el.style.zIndex = zIndex;
+            }
+            if (scene.opacity !== opacityStr) {
+                scene.opacity = opacityStr;
+                scene.el.style.opacity = opacityStr;
+            }
+        } else if (scene.opacity !== '0') {
+            scene.opacity = '0';
+            scene.el.style.opacity = '0';
+        }
+    }
+
+    function applyPlaneWarp(scene, p) {
+        if (!scene) return;
+        const key = scene.key;
+        let tfA = '';
+        let tfB = '';
+
+        if (scene.planeA) {
+            if (key === 'oculus' || key === 'portal') {
+                tfA = `translate3d(0, ${(p * -16).toFixed(2)}px, 0) rotate(${(p * 12).toFixed(2)}deg)`;
+            } else if (key === 'furrowed') {
+                tfA = `translate3d(0, ${(p * -26).toFixed(2)}px, 0)`;
+            } else if (key === 'rainbow') {
+                tfA = `translate3d(0, ${(p * -38).toFixed(2)}px, 0)`;
+            } else {
+                tfA = `translate3d(${(p * -22).toFixed(2)}px, ${(p * -20).toFixed(2)}px, 0)`;
+            }
+            if (scene.tfA !== tfA) {
+                scene.tfA = tfA;
+                scene.planeA.style.transform = tfA;
+            }
+        }
+
+        if (scene.planeB) {
+            tfB = `translate3d(${(p * 26).toFixed(2)}px, ${(p * -28).toFixed(2)}px, 0) rotate(${(p * -3.5).toFixed(2)}deg)`;
+            if (scene.tfB !== tfB) {
+                scene.tfB = tfB;
+                scene.planeB.style.transform = tfB;
+            }
+        }
+    }
+
+    function renderBarkFrame(now) {
+        const ts = typeof now === 'number' ? now : performance.now();
+        const dt = lastTimestamp ? Math.min(0.05, Math.max(0.001, (ts - lastTimestamp) / 1000)) : 0.016;
+        lastTimestamp = ts;
+
         const delta = targetScrollY - smoothedScrollY;
-        if (Math.abs(delta) > 0.15) {
-            smoothedScrollY += delta * 0.14;
+        if (Math.abs(delta) > 0.2) {
+            // Frame-rate independent exponential smoothing (silky on 60Hz & 120Hz, zero sluggish drag)
+            const alpha = 1 - Math.exp(-dt * 18);
+            smoothedScrollY += delta * alpha;
             barkAnimFrame = requestAnimationFrame(renderBarkFrame);
             isTicking = true;
         } else {
             smoothedScrollY = targetScrollY;
             isTicking = false;
+            lastTimestamp = 0;
             barkAnimFrame = null;
         }
 
-        const vh = window.innerHeight || 800;
+        const vh = cachedVh;
         const viewportCenter = smoothedScrollY + vh * 0.5;
-        const rawScrollY = window.scrollY || window.pageYOffset || 0;
+        const count = specimenMetrics.length;
 
-        // Compute each specimen's document-space center
-        const centers = specimens.map(sec => {
-            const rect = sec.getBoundingClientRect();
-            const docTop = rect.top + rawScrollY;
-            const center = docTop + rect.height * 0.5;
-            return {
-                sec,
-                center,
-                themeKey: sec.getAttribute('data-bark-theme') || 'thorns',
-                themeName: sec.getAttribute('data-bark-name') || 'Bark Specimen'
-            };
-        });
-
-        // Find the bracketing pair [idxA, idxB] around viewportCenter for continuous blending
+        // Locate the bracketing specimen pair [idxA, idxB] around viewportCenter
         let idxA = 0;
         let idxB = 0;
         let rawT = 0;
 
-        if (viewportCenter <= centers[0].center) {
+        if (viewportCenter <= specimenMetrics[0].center) {
             idxA = 0;
             idxB = 0;
             rawT = 0;
-        } else if (viewportCenter >= centers[centers.length - 1].center) {
-            idxA = centers.length - 1;
-            idxB = centers.length - 1;
+        } else if (viewportCenter >= specimenMetrics[count - 1].center) {
+            idxA = count - 1;
+            idxB = count - 1;
             rawT = 0;
         } else {
-            for (let i = 0; i < centers.length - 1; i++) {
-                if (viewportCenter >= centers[i].center && viewportCenter <= centers[i + 1].center) {
+            for (let i = 0; i < count - 1; i++) {
+                if (viewportCenter >= specimenMetrics[i].center && viewportCenter <= specimenMetrics[i + 1].center) {
                     idxA = i;
                     idxB = i + 1;
-                    const span = Math.max(1, centers[i + 1].center - centers[i].center);
-                    rawT = (viewportCenter - centers[i].center) / span;
+                    const span = Math.max(1, specimenMetrics[i + 1].center - specimenMetrics[i].center);
+                    rawT = (viewportCenter - specimenMetrics[i].center) / span;
                     break;
                 }
             }
         }
 
-        // Smooth S-curve interpolation between specimen A and specimen B
-        const blendT = smoothstep(rawT);
-        const itemA = centers[idxA];
-        const itemB = centers[idxB];
-        const palA = PARSED_BARK_THEMES[itemA.themeKey] || PARSED_BARK_THEMES.thorns;
-        const palB = PARSED_BARK_THEMES[itemB.themeKey] || PARSED_BARK_THEMES.thorns;
+        // Dwell slightly on each specimen's center, then cross-fade smoothly through the middle 72%
+        const blendT = smoothstep((rawT - 0.14) / 0.72);
+        const itemA = specimenMetrics[idxA];
+        const itemB = specimenMetrics[idxB];
 
-        const root = document.body;
-        root.style.setProperty('--bark-bg', mixColorString(palA.bg, palB.bg, blendT));
-        root.style.setProperty('--bark-surface', mixColorString(palA.surface, palB.surface, blendT));
-        root.style.setProperty('--bark-border', mixColorString(palA.border, palB.border, blendT));
-        root.style.setProperty('--bark-accent', mixColorString(palA.accent, palB.accent, blendT));
-        root.style.setProperty('--bark-secondary', mixColorString(palA.secondary, palB.secondary, blendT));
-        root.style.setProperty('--bark-text', mixColorString(palA.text, palB.text, blendT));
-        root.style.setProperty('--bark-muted', mixColorString(palA.muted, palB.muted, blendT));
-        root.style.setProperty('--bark-glow', mixColorString(palA.glow, palB.glow, blendT));
-
-        // Update HUD label with soft fade when crossing midpoint
+        // Update lightweight HUD pill ONLY when crossing midpoint into a different tree
         const dominantItem = blendT < 0.5 ? itemA : itemB;
-        if (hudLabel && dominantItem.themeName !== currentHudText) {
-            currentHudText = dominantItem.themeName;
-            hudLabel.textContent = currentHudText;
+        if (dominantItem.themeKey !== currentHudTheme) {
+            currentHudTheme = dominantItem.themeKey;
+            const palette = BARK_THEMES[currentHudTheme] || BARK_THEMES.thorns;
+            hud.style.setProperty('--hud-accent', palette.accent);
+            hud.style.setProperty('--hud-border', palette.border);
+            hud.style.setProperty('--hud-bg', palette.bg);
+            if (hudLabel) hudLabel.textContent = dominantItem.themeName;
         }
 
-        // Cross-fade vector background layers & warp visible layers smoothly
-        bgLayers.forEach(layer => {
-            const key = layer.getAttribute('data-layer');
-            let opacity = 0;
-            if (idxA === idxB) {
-                opacity = key === itemA.themeKey ? 1 : 0;
-            } else if (key === itemA.themeKey) {
-                opacity = 1 - blendT;
-            } else if (key === itemB.themeKey) {
-                opacity = blendT;
-            }
-            layer.style.opacity = opacity.toFixed(3);
-            layer.classList.toggle('active', opacity > 0.01);
-        });
+        // Pre-warm the next adjacent scene just before crossing its boundary so GPU textures are ready
+        const prewarmKey = (idxB !== idxA && blendT > 0.6 && idxB + 1 < count)
+            ? specimenMetrics[idxB + 1].themeKey
+            : (idxB !== idxA && blendT < 0.4 && idxA - 1 >= 0)
+                ? specimenMetrics[idxA - 1].themeKey
+                : '';
 
-        // Apply continuous scroll warp to active layer(s)
+        // Composite ONLY the 1–2 active scenes (A at opacity 1 below, B at opacity blendT on top)
+        for (let i = 0; i < sceneList.length; i++) {
+            const s = sceneList[i];
+            if (idxA === idxB) {
+                if (s.key === itemA.themeKey) {
+                    updateSceneVisual(s, true, '1', '1');
+                } else if (idxA + 1 < count && s.key === specimenMetrics[idxA + 1].themeKey) {
+                    updateSceneVisual(s, true, '0', '0');
+                } else {
+                    updateSceneVisual(s, false, '0', '0');
+                }
+            } else if (s.key === itemA.themeKey) {
+                updateSceneVisual(s, true, '1', '1');
+            } else if (s.key === itemB.themeKey) {
+                updateSceneVisual(s, true, '2', blendT.toFixed(4));
+            } else if (s.key === prewarmKey) {
+                updateSceneVisual(s, true, '0', '0');
+            } else {
+                updateSceneVisual(s, false, '0', '0');
+            }
+        }
+
+        // Apply pure GPU-composited scroll parallax to the 1–2 visible scenes
         const progressA = Math.max(-1.2, Math.min(1.2, (viewportCenter - itemA.center) / (vh * 0.85)));
-        applyLayerWarp(itemA.themeKey, progressA);
+        applyPlaneWarp(sceneByKey[itemA.themeKey], progressA);
 
         if (idxB !== idxA) {
             const progressB = Math.max(-1.2, Math.min(1.2, (viewportCenter - itemB.center) / (vh * 0.85)));
-            applyLayerWarp(itemB.themeKey, progressB);
+            applyPlaneWarp(sceneByKey[itemB.themeKey], progressB);
+        }
+    }
+
+    function scheduleFrame() {
+        if (!isTicking) {
+            isTicking = true;
+            lastTimestamp = performance.now();
+            barkAnimFrame = requestAnimationFrame(renderBarkFrame);
         }
     }
 
     barkScrollHandler = () => {
         targetScrollY = window.scrollY || window.pageYOffset || 0;
-        if (!isTicking) {
-            isTicking = true;
-            barkAnimFrame = requestAnimationFrame(renderBarkFrame);
-        }
+        scheduleFrame();
     };
 
     window.addEventListener('scroll', barkScrollHandler, { passive: true });
-    renderBarkFrame();
+    renderBarkFrame(performance.now());
 }
 
 function cleanupBarkExperience() {
@@ -906,13 +937,27 @@ function cleanupBarkExperience() {
         window.removeEventListener('scroll', barkScrollHandler);
         barkScrollHandler = null;
     }
+    if (barkResizeHandler) {
+        window.removeEventListener('resize', barkResizeHandler);
+        barkResizeHandler = null;
+    }
+    if (barkResizeObserver) {
+        barkResizeObserver.disconnect();
+        barkResizeObserver = null;
+    }
     if (barkAnimFrame) {
         cancelAnimationFrame(barkAnimFrame);
         barkAnimFrame = null;
     }
+    if (barkMeasureFrame) {
+        cancelAnimationFrame(barkMeasureFrame);
+        barkMeasureFrame = null;
+    }
     document.body.classList.remove('bark-mode-active');
     const stage = document.getElementById('bark-ambient-stage');
     if (stage) stage.remove();
+    const hud = document.getElementById('bark-floating-hud');
+    if (hud) hud.remove();
 }
 
 window.cleanupBarkExperience = cleanupBarkExperience;

@@ -26,25 +26,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (aboutContainer) {
-        // Initial render (Life timeline with photos by default)
-        renderTimeline(false);
-
-        // Toggle listener
         const balanceToggle = document.getElementById('balance-toggle-wrapper');
-        let isWorkActive = false; // Default to Life photos
+        let isWorkActive = true; // Always default to Work timeline
 
+        function syncBalanceToggleUI() {
+            if (!balanceToggle) return;
+            balanceToggle.classList.toggle('work-active', isWorkActive);
+        }
+
+        // Initial render (Work timeline by default)
+        syncBalanceToggleUI();
+        renderTimeline(true);
+
+        // Expose reset hook so navigating to About always defaults back to Work
+        window.resetAboutTimelineToWork = function () {
+            if (!isWorkActive) {
+                isWorkActive = true;
+                syncBalanceToggleUI();
+                renderTimeline(true);
+            } else {
+                syncBalanceToggleUI();
+            }
+        };
+
+        // Toggle listener — only switches to Life if someone explicitly clicks the scale
         if (balanceToggle) {
             balanceToggle.addEventListener('click', () => {
-                isWorkActive = !isWorkActive; // Toggle state
-
-                // Update UI visualization
-                if (isWorkActive) {
-                    balanceToggle.classList.add('work-active');
-                } else {
-                    balanceToggle.classList.remove('work-active');
-                }
-
-                // Render content
+                isWorkActive = !isWorkActive;
+                syncBalanceToggleUI();
                 renderTimeline(isWorkActive);
             });
         }

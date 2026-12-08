@@ -28,8 +28,13 @@ function handleRoute() {
             const activeTag = tagMatch ? decodeURIComponent(tagMatch[1]) : 'All';
             if (typeof showBlogList === 'function') showBlogList(activeTag);
         }
-    } else if (typeof window.cleanupBarkExperience === 'function') {
-        window.cleanupBarkExperience();
+    } else {
+        if (typeof window.cleanupBarkExperience === 'function') {
+            window.cleanupBarkExperience();
+        }
+        if (path === 'about' && typeof window.resetAboutTimelineToWork === 'function') {
+            window.resetAboutTimelineToWork();
+        }
     }
 
     // Scroll to top if mostly a page change

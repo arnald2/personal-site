@@ -129,7 +129,9 @@ function initTheme() {
 
     // Keyboard shortcut 'T' to cycle light/dark
     window.addEventListener('keydown', (e) => {
-        if (e.key.toLowerCase() === 't' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        const active = document.activeElement;
+        const isTyping = active && (['INPUT', 'TEXTAREA'].includes(active.tagName) || active.isContentEditable);
+        if (e.key.toLowerCase() === 't' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
             const current = root.getAttribute('data-theme') || 'dark';
             const next = current === 'dark' ? 'light' : 'dark';
             root.setAttribute('data-theme', next);
