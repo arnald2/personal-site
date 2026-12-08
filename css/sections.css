@@ -426,17 +426,18 @@
     display: grid;
     grid-template-columns: 155px 1fr;
     gap: 3rem;
+    align-items: start;
     padding: 1.5rem 0;
-    height: calc(100vh - 250px);
-    overflow: hidden;
     max-width: 1040px;
     margin-left: auto;
     margin-right: auto;
 }
 
 .timeline-panel {
-    position: relative;
-    height: 100%;
+    position: sticky;
+    top: clamp(1.5rem, calc(50vh - 260px), 240px);
+    align-self: start;
+    height: min(520px, calc(100vh - 3rem));
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -603,20 +604,9 @@
 }
 
 .story-panel {
-    overflow-y: auto;
     padding-right: 2rem;
-    padding-top: 3rem;
-    padding-bottom: 80vh;
-    scroll-behavior: smooth;
-}
-
-.story-panel::-webkit-scrollbar {
-    width: 4px;
-}
-
-.story-panel::-webkit-scrollbar-thumb {
-    background: var(--border);
-    border-radius: 10px;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
 }
 
 .story-milestone {
@@ -624,6 +614,10 @@
     opacity: 0.35;
     transition: all 0.7s ease;
     transform: translateY(25px);
+}
+
+.story-milestone:last-child {
+    margin-bottom: 0;
 }
 
 .story-milestone.active {

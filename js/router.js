@@ -65,3 +65,10 @@ window.addEventListener('DOMContentLoaded', () => {
     initTabs();
     handleRoute();
 });
+window.addEventListener('load', () => {
+    // Prevent the browser's native #tab fragment scroll from hiding <nav> on direct load
+    const hash = window.location.hash.slice(1).split('?')[0];
+    if (['home', 'blog', 'about', 'contact'].includes(hash)) {
+        window.scrollTo(0, 0);
+    }
+});

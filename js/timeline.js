@@ -1,8 +1,15 @@
-// Circular Camera Dial Timeline (Vertical Scroll + Rotary Zoom Dial)
+// Circular Camera Dial Timeline (Page Scroll + Sticky Rotary Zoom Dial)
 function initTimeline() {
+    // Clean up previous listeners/observers when re-rendering (e.g. Work / Life toggle)
+    if (typeof window.__cleanupTimeline === 'function') {
+        window.__cleanupTimeline();
+        window.__cleanupTimeline = null;
+    }
+
     const container = document.getElementById('about-container');
     if (!container) return;
 
+    const aboutTab = document.getElementById('about');
     const timelinePanel = container.querySelector('.timeline-panel');
     const storyPanel = container.querySelector('.story-panel');
     const markers = Array.from(container.querySelectorAll('.timeline-marker'));
@@ -13,7 +20,6 @@ function initTimeline() {
     // Circular Camera Dial Geometry
     const DIAL_RADIUS = 195;
     const STEP_ANGLE_DEG = 23; // Angular separation per milestone on the round dial
-    const FOCAL_OFFSET_Y = 95; // Distance from top of storyPanel where active milestone locks in
 
     // Remove old straight vertical track if present
     const oldTrack = timelinePanel.querySelector('.vertical-timeline-track');
@@ -74,7 +80,11 @@ function initTimeline() {
     if (pairs.length === 0) return;
 
     let animFrameId = null;
-    let hasInitializedScroll = false;
+
+    // Viewport Y reading focal line where the active milestone locks in
+    function getAnchorY() {
+        return Math.round(Math.min(240, Math.max(120, window.innerHeight * 0.25)));
+    }
 
     // Position all year numbers along the circular camera dial and zoom in on the middle one
     function renderDial(continuousIdx) {
@@ -132,17 +142,16 @@ function initTimeline() {
         });
     }
 
-    // Measure continuous fractional milestone index [0 .. N-1] from storyPanel scroll position
+    // Measure continuous fractional milestone index [0 .. N-1] from window scroll position
     function computeContinuousIndexFromScroll() {
         const panelRect = storyPanel.getBoundingClientRect();
         if (panelRect.height === 0) {
-            const initialActive = pairs.findIndex(p => p.marker.classList.contains('active'));
-            return initialActive >= 0 ? initialActive : 0;
+            return 0;
         }
 
-        const anchorY = panelRect.top + FOCAL_OFFSET_Y;
+        const anchorY = getAnchorY();
 
-        // Collect each milestone's header vertical position
+        // Collect each milestone's header vertical position in viewport coordinates
         const centers = pairs.map(({ milestone }) => {
             const header = milestone.querySelector('.milestone-header') || milestone;
             const rect = header.getBoundingClientRect();
@@ -155,6 +164,18 @@ function initTimeline() {
         const lastIdx = centers.length - 1;
         if (anchorY >= centers[lastIdx]) {
             return lastIdx;
+        }
+
+        // Smoothly reach the last milestone if the page bottom arrives before it crosses anchorY
+        const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const remainingScroll = Math.max(0, maxScrollY - window.scrollY);
+        const minLastY = centers[lastIdx] - remainingScroll;
+        if (lastIdx > 0 && minLastY > anchorY && anchorY >= centers[lastIdx - 1]) {
+            if (remainingScroll <= 1) return lastIdx;
+            const passedPrev = anchorY - centers[lastIdx - 1];
+            const totalSpan = passedPrev + remainingScroll;
+            const t = totalSpan > 1 ? passedPrev / totalSpan : 1;
+            return (lastIdx - 1) + t;
         }
 
         for (let i = 0; i < lastIdx; i++) {
@@ -173,23 +194,28 @@ function initTimeline() {
         const pair = pairs[idx];
         if (!pair || !pair.milestone) return;
         const header = pair.milestone.querySelector('.milestone-header') || pair.milestone;
-        const panelRect = storyPanel.getBoundingClientRect();
         const headerRect = header.getBoundingClientRect();
-        const targetScrollTop = headerRect.top - panelRect.top + storyPanel.scrollTop - FOCAL_OFFSET_Y + headerRect.height * 0.35;
+        const targetScrollTop = window.scrollY + headerRect.top + headerRect.height * 0.35 - getAnchorY();
 
-        storyPanel.scrollTo({
+        window.scrollTo({
             top: Math.max(0, targetScrollTop),
             behavior: smooth ? 'smooth' : 'auto'
         });
     }
 
-    // Scroll listener on storyPanel rotates the circular dial and zooms the center number continuously
-    storyPanel.addEventListener('scroll', () => {
+    function scheduleUpdate() {
+        if (!storyPanel.isConnected) return;
+        if (aboutTab && !aboutTab.classList.contains('active')) return;
         if (animFrameId) cancelAnimationFrame(animFrameId);
         animFrameId = requestAnimationFrame(() => {
+            animFrameId = null;
             renderDial(computeContinuousIndexFromScroll());
         });
-    }, { passive: true });
+    }
+
+    // Scroll & resize listeners on window rotate the circular dial and zoom the center number continuously
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
 
     // Clicking any year on the circular dial smoothly rotates that year into the center zoom window
     pairs.forEach((_, idx) => {
@@ -198,31 +224,21 @@ function initTimeline() {
         });
     });
 
-    // Scrolling the mouse wheel / trackpad over the dial itself turns the dial and scrolls the story
-    timelinePanel.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        storyPanel.scrollTop += e.deltaY;
-    }, { passive: false });
-
-    // Initial active index (e.g. 0 for Life 1990, 1 for Career 2008)
-    let initialIdx = pairs.findIndex(p => p.marker.classList.contains('active'));
-    if (initialIdx < 0) initialIdx = 0;
-
     // Observe layout visibility (e.g. when switching to the #about tab) so the dial positions accurately
     const resizeObserver = new ResizeObserver(() => {
-        const panelRect = storyPanel.getBoundingClientRect();
-        if (panelRect.height > 0) {
-            if (!hasInitializedScroll) {
-                hasInitializedScroll = true;
-                if (initialIdx > 0) {
-                    scrollToMilestoneIndex(initialIdx, false);
-                }
-            }
+        if (storyPanel.getBoundingClientRect().height > 0) {
             renderDial(computeContinuousIndexFromScroll());
         }
     });
     resizeObserver.observe(storyPanel);
 
+    window.__cleanupTimeline = () => {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+        resizeObserver.disconnect();
+    };
+
     // Render immediately in case #about is already visible
-    renderDial(initialIdx);
+    renderDial(computeContinuousIndexFromScroll());
 }

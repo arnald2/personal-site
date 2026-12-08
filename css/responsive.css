@@ -5,9 +5,11 @@
 @media (max-width: 1024px) {
     .home-layout {
         grid-template-columns: 1fr;
-        height: auto;
-        overflow: visible;
         padding-left: 1rem;
+    }
+
+    .story-panel {
+        padding-right: 1rem;
     }
 
     .timeline-panel {
