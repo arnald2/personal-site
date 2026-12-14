@@ -316,6 +316,13 @@
         return { target: 'home', slug: '' };
     }
 
+    function getSlug(title) {
+        return String(title || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)+/g, '');
+    }
+
     function normalizeText(str) {
         return String(str || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
     }
@@ -573,12 +580,28 @@
 
             // Always update baselines for edits that were written to disk so retries never desync
             const appliedSet = Array.isArray(data.appliedIndexes) ? new Set(data.appliedIndexes) : null;
+            let renamedSlug = null;
             dirtyEntries.forEach(([el, meta], idx) => {
                 if (appliedSet ? appliedSet.has(idx) : (resp.ok && data.ok)) {
                     meta.oldText = el.textContent;
                     meta.oldHtml = el.innerHTML;
+                    if (meta.target === 'post' && meta.frontmatterField === 'title') {
+                        const newSlug = getSlug(el.textContent);
+                        if (newSlug && newSlug !== meta.slug) {
+                            renamedSlug = { oldSlug: meta.slug, newSlug };
+                        }
+                    }
                 }
             });
+
+            if (renamedSlug) {
+                for (const entryMeta of trackedElements.values()) {
+                    if (entryMeta.target === 'post' && entryMeta.slug === renamedSlug.oldSlug) {
+                        entryMeta.slug = renamedSlug.newSlug;
+                    }
+                }
+                window.history.replaceState(null, '', '#blog?post=' + renamedSlug.newSlug);
+            }
 
             if (data.rebuilt) {
                 await refreshContentDataInMemory();

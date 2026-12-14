@@ -1,0 +1,17 @@
+{
+  "games": [
+    {
+      "slug": "meng-racing",
+      "title": "Meng Racing",
+      "tagline": "Street drag racing down W 49th St with rocket NOS boosters, traffic weaving, and rival drivers. Push the boost too far and your engine explodes.",
+      "url": "https://arnald2.github.io/men-racing/",
+      "repoUrl": "https://github.com/arnald2/men-racing",
+      "thumbnail": "assets/meng-racing/after_menu_dec2026.jpg",
+      "tags": ["Arcade", "Racing", "Canvas"],
+      "controls": "Arrows / WASD to drive & weave • Shift for NOS boost • Enter to start/rematch • M / Esc for menu",
+      "aspectRatio": "16 / 9",
+      "date": "2026",
+      "launchMode": "embed"
+    }
+  ]
+}

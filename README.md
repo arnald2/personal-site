@@ -14,8 +14,10 @@ A modern, high-performance personal portfolio website built with vanilla web tec
 ```
 ├── content/
 │   ├── posts/          # Source Markdown files for blog posts
+│   ├── games.json      # Games registry (lazy-loaded by Games tab)
 │   ├── resume.html     # Resume content (HTML)
 │   └── timeline.html   # Timeline content (HTML)
+├── games/              # Optional self-contained static games (games/<slug>/)
 ├── css/
 │   ├── base.css        # CSS Variables & Theme Definitions
 │   ├── components.css  # UI Components (Buttons, Cards, Nav)
@@ -24,6 +26,7 @@ A modern, high-performance personal portfolio website built with vanilla web tec
 ├── js/
 │   ├── app.js          # Core application logic
 │   ├── ui.js           # UI interactions & Theming
+│   ├── games.js        # Lazy-loaded Games catalog & iframe launcher
 │   ├── content-data.js # Generated blog content (Do not edit manually)
 │   └── ...             # Other modules (router, timeline, etc.)
 ├── scripts/
@@ -65,6 +68,9 @@ The Resume and Timeline are now maintained as **HTML fragments** for greater sty
 1. **Resume**: Edit `content/resume.html`.
 2. **Timeline**: Edit `content/timeline.html`.
 3. No build step required for these! Changes appear instantly on reload.
+
+### Games
+The **Games** tab lazy-loads `content/games.json` only when opened and mounts each game on demand inside an isolated `<iframe>` (supporting both local games in `games/<slug>/` and external GitHub Pages URLs). See [games/README.md](games/README.md) for the registry schema and examples.
 
 
 

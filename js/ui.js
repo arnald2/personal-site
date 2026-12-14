@@ -29,7 +29,7 @@ function initSmoothScroll() {
         anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
             // If it's a tab link, let router handle it
-            if (['#home', '#blog', '#about', '#contact'].includes(href) || href.startsWith('#blog?')) {
+            if (['#home', '#blog', '#games', '#about', '#contact'].includes(href) || href.startsWith('#blog?') || href.startsWith('#games?')) {
                 return;
             }
             e.preventDefault();
@@ -127,11 +127,12 @@ function initTheme() {
         });
     }
 
-    // Keyboard shortcut 'T' to cycle light/dark
+    // Keyboard shortcut 'T' to cycle light/dark (disabled while playing a game)
     window.addEventListener('keydown', (e) => {
         const active = document.activeElement;
-        const isTyping = active && (['INPUT', 'TEXTAREA'].includes(active.tagName) || active.isContentEditable);
-        if (e.key.toLowerCase() === 't' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const isTyping = active && (['INPUT', 'TEXTAREA'].includes(active.tagName) || active.isContentEditable || active.tagName === 'IFRAME');
+        const isPlayingGame = document.body.classList.contains('game-playing');
+        if (e.key.toLowerCase() === 't' && !isTyping && !isPlayingGame && !e.metaKey && !e.ctrlKey && !e.altKey) {
             const current = root.getAttribute('data-theme') || 'dark';
             const next = current === 'dark' ? 'light' : 'dark';
             root.setAttribute('data-theme', next);

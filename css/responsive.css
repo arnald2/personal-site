@@ -89,6 +89,30 @@
     .contact-info-card {
         padding: 1.5rem;
     }
+
+    .games-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .game-stage-bar {
+        align-items: flex-start;
+    }
+
+    .game-stage-heading {
+        width: 100%;
+        order: 3;
+    }
+
+    .game-stage-wrapper {
+        min-height: 340px;
+        height: 62vh;
+        aspect-ratio: auto;
+    }
+
+    .game-tool-btn {
+        padding: 0.42rem 0.72rem;
+        font-size: 0.78rem;
+    }
 }
 
 @media (max-width: 480px) {

@@ -25,8 +25,8 @@
     <!-- Stylesheets -->
     <link rel="stylesheet" href="css/base.css?v=20261207">
     <link rel="stylesheet" href="css/components.css?v=20261207">
-    <link rel="stylesheet" href="css/sections.css?v=20261207">
-    <link rel="stylesheet" href="css/responsive.css?v=20261207">
+    <link rel="stylesheet" href="css/sections.css?v=20261213">
+    <link rel="stylesheet" href="css/responsive.css?v=20261213">
 </head>
 
 <body>
@@ -38,6 +38,7 @@
                 <div class="nav-tabs">
                     <button class="tab-btn active" data-tab="home">Home</button>
                     <button class="tab-btn" data-tab="blog">Blog</button>
+                    <button class="tab-btn" data-tab="games">Games</button>
                     <button class="tab-btn" data-tab="about">About</button>
                     <button class="tab-btn" data-tab="contact">Contact</button>
                     <div class="theme-wrapper">
@@ -138,6 +139,85 @@
                 <div id="single-post-content">
                     <!-- Content rendered here -->
                 </div>
+            </section>
+        </div>
+
+        <!-- Games Tab -->
+        <div id="games" class="tab-content">
+            <section id="games-list-view">
+                <div class="header">
+                    <h1>Games</h1>
+                    <div class="subtitle">Vibe-Coded Experiments &amp; Mini-Games</div>
+                </div>
+
+                <div id="games-filter-bar" class="sub-nav" hidden>
+                    <!-- Dynamic game tags rendered here -->
+                </div>
+
+                <div id="games-container" class="games-grid">
+                    <!-- Game cards rendered lazily here -->
+                </div>
+            </section>
+
+            <section id="games-player-view" class="games-player-view" hidden>
+                <div class="game-stage-bar">
+                    <button type="button" class="back-btn game-back-btn" id="game-back-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5"></path>
+                            <path d="m12 19-7-7 7-7"></path>
+                        </svg>
+                        <span>Back to games</span>
+                    </button>
+
+                    <div class="game-stage-heading">
+                        <h2 id="game-stage-title" class="game-stage-title">Game</h2>
+                        <div id="game-stage-meta" class="game-stage-meta"></div>
+                    </div>
+
+                    <div class="game-stage-actions">
+                        <button type="button" id="game-reload-btn" class="game-tool-btn" title="Reload game">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                                <path d="M3 3v5h5"></path>
+                            </svg>
+                            <span>Reload</span>
+                        </button>
+                        <button type="button" id="game-fullscreen-btn" class="game-tool-btn" title="Toggle fullscreen">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                                <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+                                <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+                                <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                            </svg>
+                            <span>Fullscreen</span>
+                        </button>
+                        <a id="game-external-link" class="game-tool-btn" href="#" target="_blank" rel="noopener noreferrer" title="Open in new tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h6v6"></path>
+                                <path d="M10 14 21 3"></path>
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            </svg>
+                            <span>New Tab</span>
+                        </a>
+                        <a id="game-repo-link" class="game-tool-btn" href="#" target="_blank" rel="noopener noreferrer" title="View source repository" hidden>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="16 18 22 12 16 6"></polyline>
+                                <polyline points="8 6 2 12 8 18"></polyline>
+                            </svg>
+                            <span>Source</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div id="game-stage-wrapper" class="game-stage-wrapper">
+                    <div id="game-stage-loading" class="game-stage-loading" hidden>
+                        <div class="game-spinner" aria-hidden="true"></div>
+                        <span>Booting game...</span>
+                    </div>
+                    <div id="game-iframe-mount" class="game-iframe-mount"></div>
+                </div>
+
+                <div id="game-controls-bar" class="game-controls-bar" hidden></div>
             </section>
         </div>
 
@@ -315,10 +395,11 @@
 
     <!-- Core Scripts -->
     <script src="js/content-data.js?v=20261201-4"></script>
-    <script src="js/ui.js?v=20261201-2"></script>
+    <script src="js/ui.js?v=20261213"></script>
     <script src="js/blog.js?v=20261201"></script>
+    <script src="js/games.js?v=20261213"></script>
     <script src="js/timeline.js?v=20261207"></script>
-    <script src="js/router.js?v=20261207"></script>
+    <script src="js/router.js?v=20261213"></script>
     <script src="js/app.js?v=20261201"></script>
 </body>
 

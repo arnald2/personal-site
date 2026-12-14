@@ -26,6 +26,7 @@ const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.js': 'application/javascript; charset=utf-8',
+    '.mjs': 'application/javascript; charset=utf-8',
     '.json': 'application/json; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
@@ -35,6 +36,22 @@ const MIME_TYPES = {
     '.webp': 'image/webp',
     '.ico': 'image/x-icon',
     '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.mp3': 'audio/mpeg',
+    '.wav': 'audio/wav',
+    '.ogg': 'audio/ogg',
+    '.wasm': 'application/wasm',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2',
+    '.ttf': 'font/ttf',
+    '.otf': 'font/otf',
+    '.glsl': 'text/plain; charset=utf-8',
+    '.vert': 'text/plain; charset=utf-8',
+    '.frag': 'text/plain; charset=utf-8',
+    '.txt': 'text/plain; charset=utf-8',
+    '.glb': 'model/gltf-binary',
+    '.gltf': 'model/gltf+json',
+    '.bin': 'application/octet-stream',
     '.md': 'text/markdown; charset=utf-8'
 };
 
@@ -523,18 +540,13 @@ const server = http.createServer(async (req, res) => {
         return res.end('Forbidden');
     }
 
-    fs.stat(safePath, (err, stat) => {
-        if (err || !stat.isFile()) {
-            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-            return res.end('Not found');
-        }
-
-        const ext = path.extname(safePath).toLowerCase();
+    function serveFile(filePath) {
+        const ext = path.extname(filePath).toLowerCase();
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
-        // Inject local-only in-place editor script ONLY into index.html when served locally
-        if (safePath === path.join(ROOT_DIR, 'index.html')) {
-            fs.readFile(safePath, 'utf8', (readErr, html) => {
+        // Inject local-only in-place editor script ONLY into root index.html when served locally
+        if (filePath === path.join(ROOT_DIR, 'index.html')) {
+            fs.readFile(filePath, 'utf8', (readErr, html) => {
                 if (readErr) {
                     res.writeHead(500);
                     return res.end('Internal server error');
@@ -554,7 +566,41 @@ const server = http.createServer(async (req, res) => {
             'Content-Type': contentType,
             'Cache-Control': 'no-store'
         });
-        fs.createReadStream(safePath).pipe(res);
+        fs.createReadStream(filePath).pipe(res);
+    }
+
+    fs.stat(safePath, (err, stat) => {
+        if (err) {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            return res.end('Not found');
+        }
+
+        if (stat.isDirectory()) {
+            if (!pathname.endsWith('/')) {
+                const location = pathname + '/' + (parsedUrl.search || '');
+                res.writeHead(302, {
+                    Location: location,
+                    'Cache-Control': 'no-store'
+                });
+                return res.end();
+            }
+
+            const indexFile = path.join(safePath, 'index.html');
+            return fs.stat(indexFile, (idxErr, idxStat) => {
+                if (idxErr || !idxStat.isFile()) {
+                    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+                    return res.end('Not found');
+                }
+                serveFile(indexFile);
+            });
+        }
+
+        if (!stat.isFile()) {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            return res.end('Not found');
+        }
+
+        serveFile(safePath);
     });
 });
 
